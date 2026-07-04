@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>送货单 - <%= order.orderNo %></title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* 基本样式（内联，确保 Puppeteer 渲染时加载） */
+    body { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; color:#222; margin:0; padding:0; }
+    .container { width: 190mm; margin: 10mm auto; padding: 10mm; box-sizing: border-box; background: #fff; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+    .company { font-size:18px; font-weight:700; }
+    .company small { display:block; font-weight:400; font-size:12px; color:#555; margin-top:6px; }
+    .meta { text-align:right; font-size:12px; }
+    h1 { text-align:center; font-size:20px; margin:8px 0 12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px 6px; border:1px solid #ddd; text-align:left; }
+    th { background:#f5f5f5; }
+    tfoot td { font-weight:700; }
+    .notes { margin-top:12px; font-size:12px; color:#333; }
+    .right { text-align:right; }
+    .small { font-size:12px; color:#666; }
+    /* 打印分页控制 */
+    @media print {
+      body { background: none; }
+      .container { margin: 0; width: auto; padding: 0; }
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="company"><%= order.company.name %></div>
+        <div class="small"><%= order.company.address %></div>
+        <div class="small">电话: <%= order.company.phone %></div>
+      </div>
+      <div class="meta">
+        <div>单号: <strong><%= order.orderNo %></strong></div>
+        <div>日期: <%= order.date %></div>
+        <div>收货: <strong><%= order.customer.name %></strong></div>
+        <div class="small"><%= order.customer.address %></div>
+      </div>
+    </header>
+
+    <h1>送货单</h1>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:8%;">序号</th>
+          <th style="width:20%;">商品编码</th>
+          <th>品名 / 规格</th>
+          <th style="width:12%;">单位</th>
+          <th style="width:10%;">数量</th>
+          <th style="width:15%;">单价</th>
+          <th style="width:15%;">金额</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% let total = 0; order.items.forEach((it, idx) => { 
+             const amount = (it.qty || 0) * (it.price || 0);
+             total += amount;
+        %>
+          <tr>
+            <td><%= idx + 1 %></td>
+            <td><%= it.sku %></td>
+            <td><%= it.name %></td>
+            <td><%= it.unit %></td>
+            <td class="right"><%= it.qty %></td>
+            <td class="right">¥ <%= (it.price).toFixed(2) %></td>
+            <td class="right">¥ <%= amount.toFixed(2) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6" class="right">合计</td>
+          <td class="right">¥ <%= total.toFixed(2) %></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="notes">
+      <div>备注: <%= order.notes || '-' %></div>
+      <div style="margin-top:18px;">发货人：__________________    收货人：__________________    验收：__________________</div>
+    </div>
+  </div>
+</body>
+</html>

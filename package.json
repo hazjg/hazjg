@@ -1,0 +1,16 @@
+{
+  "name": "delivery-note-mvp",
+  "version": "0.1.0",
+  "description": "MVP: delivery note (invoice) preview and PDF generation using Express + Puppeteer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.18.2",
+    "puppeteer": "^21.4.0"
+  }
+}
